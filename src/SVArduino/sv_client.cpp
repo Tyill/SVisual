@@ -147,19 +147,19 @@ namespace svisual{
   bool addValue(const char* name, ValueType type, Value val, bool onlyPosFront);
 
   bool addBoolValue(const char* name, bool vl, bool onlyPosFront){
-    Value val; 
+    Value val{};
     val.tBool = vl;
     return addValue(name, ValueType::tBool, val, onlyPosFront);
   }
   
   bool addIntValue(const char* name, int vl){
-    Value val;
+    Value val{};
     val.tInt = vl;
     return addValue(name, ValueType::tInt, val, false);  
   }
   
   bool addFloatValue(const char* name, float vl){
-    Value val; 
+    Value val{};
     val.tFloat = vl;
     return addValue(name, ValueType::tFloat, val, false);  
   }
@@ -208,18 +208,18 @@ namespace svisual{
       ethClient_->write((const uint8_t*)start, strlen(start));
       
       int vlSz = sizeof(DataRef);
-      long int allSz = SV_NAMESZ + vlSz * sz;
+      int32_t allSz = SV_NAMESZ + vlSz * sz;
       ethClient_->write((const uint8_t*)&allSz, 4);
       
       ethClient_->write((const uint8_t*)module_, SV_NAMESZ);
       
       ValueRec* data; 
       DataRef auxSD; 
-      memset(auxSD.vals, 0, 4 * SV_PACKETSZ);
+      memset(auxSD.vals, 0, sizeof(Value) * SV_PACKETSZ);
       for (int i = 0; i < sz; ++i){
         data = (ValueRec*)values_.at(i);
         strcpy(auxSD.name, data->name);
-        auxSD.type = (long int)data->type;
+        auxSD.type = data->type;
         for (int j = 0; j < SV_PACKETSZ; ++j){
           if ((data->type == ValueType::tInt) || (data->type == ValueType::tBool))
             auxSD.vals[j].tInt = data->vals[j].tInt;
@@ -249,19 +249,19 @@ namespace svisual{
     Serial.write(start, strlen(start));
     
     int vlSz = sizeof(DataRef); 
-    long int allSz = SV_NAMESZ + vlSz * sz;
+    int32_t allSz = SV_NAMESZ + vlSz * sz;
     Serial.write((char*)&allSz, 4);
     
     Serial.write(module_, SV_NAMESZ);
       
     ValueRec* data; 
     DataRef auxSD; 
-    memset(auxSD.vals, 0, 4 * SV_PACKETSZ);
+    memset(auxSD.vals, 0, sizeof(Value) * SV_PACKETSZ);
     for (int i = 0; i < sz; ++i){
     
       data = (ValueRec*)values_.at(i);
       strcpy(auxSD.name, data->name);
-      auxSD.type = (long int)data->type;
+      auxSD.type = data->type;
       for (int j = 0; j < SV_PACKETSZ; ++j){
         if ((data->type == ValueType::tInt) || (data->type == ValueType::tBool))
           auxSD.vals[j].tInt = data->vals[j].tInt;
